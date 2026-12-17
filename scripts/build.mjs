@@ -4,7 +4,7 @@
 //   - privacy: src/lib/legal.ts and src/locales/<language>/privacy.ts (the policy shown in the app)
 //   - support: docs/SUPPORT*.md
 //   - terms: TERMS below (English only, like the privacy policy's binding version)
-//   - what's new and what's coming: docs/WHATS-NEW.md and docs/ROADMAP.md (English only)
+//   - what's new and what's coming: docs/whats-new.md and docs/roadmap.md (English only)
 //   - screenshots: store-assets/web/<language>/NN-name.webp (npm run screenshots) and store-assets/captions.json
 //   - pricing: FREE_ALBUMS, FREE_EVERYONE_SESSIONS and PRO_PRICE_LABEL in src/lib/pro.ts
 // Run after changing any of those:   node scripts/build.mjs [path to the app repository, default ../VoyageVault]
@@ -109,8 +109,8 @@ const UI = {
 
 // ---------- Texts from the app repository ----------
 
-const listingFile = (lang) => (lang === 'en' ? 'docs/STORE-LISTING.md' : `docs/STORE-LISTING-${lang}.md`);
-const supportFile = (lang) => (lang === 'en' ? 'docs/SUPPORT.md' : `docs/SUPPORT-${lang}.md`);
+const listingFile = (lang) => (lang === 'en' ? 'docs/store-listing.md' : `docs/store-listing-${lang}.md`);
+const supportFile = (lang) => (lang === 'en' ? 'docs/support.md' : `docs/support-${lang}.md`);
 
 function listing(lang) {
   const text = read(listingFile(lang));
@@ -173,7 +173,7 @@ const money = (lang, currency, value = PRO_AMOUNT) =>
   new Intl.NumberFormat(UI[lang].locale, { style: 'currency', currency, currencyDisplay: 'narrowSymbol' }).format(value);
 
 /**
- * docs/WHATS-NEW.md and docs/ROADMAP.md: an HTML comment, the intro (paragraphs before the first "## "), then
+ * docs/whats-new.md and docs/roadmap.md: an HTML comment, the intro (paragraphs before the first "## "), then
  * "## " sections, each with optional plain lines (notes) and "- " items.
  */
 function markdownSections(path) {
@@ -228,13 +228,13 @@ function inline(text, lang) {
   return esc(text)
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, href) => {
-      const target = /PRIVACY/.test(href) ? `${prefix(lang)}/privacy/` : href;
+      const target = /privacy-policy/i.test(href) ? `${prefix(lang)}/privacy/` : href;
       return `<a href="${target}">${label}</a>`;
     })
     .replace(/(?<![">:])\b([\w.+-]+@[\w-]+\.[\w.]+\w)/g, '<a href="mailto:$1">$1</a>');
 }
 
-/** docs/WHATS-NEW.md / docs/ROADMAP.md sections as HTML for the English text pages. */
+/** docs/whats-new.md / docs/roadmap.md sections as HTML for the English text pages. */
 const sectionsHtml = (sections) =>
   sections
     .map((s) =>
@@ -579,9 +579,9 @@ ${TERMS.map(([h, t], i) => `        <h2>${i + 1}. ${h}</h2>\n        <p>${t}</p>
   write('terms/index.html', page({ lang: 'en', path: '/terms/', title: 'Terms of Use – WePickThePic', description: 'Terms of use for WePickThePic.', body }));
 }
 
-/** What's new, from the app repository's docs/WHATS-NEW.md (English, like OurCents' page). */
+/** What's new, from the app repository's docs/whats-new.md (English, like OurCents' page). */
 function changes() {
-  const { intro, sections } = markdownSections('docs/WHATS-NEW.md');
+  const { intro, sections } = markdownSections('docs/whats-new.md');
   const updated = sections[0]?.title.match(/– (.+)$/)?.[1] ?? '';
   const body = `  <main class="page">
     <div class="wrap">
@@ -599,13 +599,13 @@ ${sectionsHtml(sections)}
   }));
 }
 
-/** What's coming, from the app repository's docs/ROADMAP.md (English, like What's new). */
+/** What's coming, from the app repository's docs/roadmap.md (English, like What's new). */
 function roadmap() {
-  const { intro, sections } = markdownSections('docs/ROADMAP.md');
+  const { intro, sections } = markdownSections('docs/roadmap.md');
   const body = `  <main class="page">
     <div class="wrap">
       <article>
-        <!-- Built from docs/ROADMAP.md in the app repository: change it there. -->
+        <!-- Built from docs/roadmap.md in the app repository: change it there. -->
         <h1>What’s coming</h1>
 ${intro.map((p) => `        <p>${inline(p, 'en')}</p>`).join('\n')}
 

@@ -9,8 +9,8 @@ Plain HTML and CSS; deployed with Cloudflare Workers on wepickthepic.app (like g
 | Privacy policy | https://wepickthepic.app/privacy/ (and /de/privacy/ …) | `src/lib/legal.ts`, `src/locales/<language>/privacy.ts`: the policy shown in the app; the English one is binding |
 | Support | https://wepickthepic.app/support/ (and /de/support/ …) | `docs/SUPPORT*.md` |
 | Terms | https://wepickthepic.app/terms/ | `TERMS` in `scripts/build.mjs` (English only) |
-| What's new | https://wepickthepic.app/changes/ | `docs/WHATS-NEW.md` (English only) |
-| What's coming | https://wepickthepic.app/roadmap/ | `docs/ROADMAP.md` (English only) |
+| What's new | https://wepickthepic.app/changes/ | `docs/whats-new.md` (English only) |
+| What's coming | https://wepickthepic.app/roadmap/ | `docs/roadmap.md` (English only) |
 
 ## Changing the site
 
