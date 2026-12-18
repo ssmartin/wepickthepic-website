@@ -31,7 +31,7 @@ const UI = {
     support: 'Support', terms: 'Terms', soon: 'Coming soon to the', title: 'Best Trip Photos',
     privacyTitle: 'Privacy Policy', effective: 'Effective {date}', supportTitle: 'Support',
     supportMeta: 'We’re happy to help.', readPolicy: 'Read the privacy policy →',
-    privacyHeading: 'Private by design', whatTitle: 'Hundreds of photos. One album.', best: 'the best', helpTitle: 'Have a question or a problem?',
+    privacyHeading: 'Private by design', best: 'One album', helpTitle: 'Have a question or a problem?',
     helpText: 'The support page answers the most common questions and shows how to reach us.',
     helpButton: 'Go to the support page', notFound: 'Page not found', notFoundText: 'This page doesn’t exist.',
     toHome: 'Go to the WePickThePic homepage →', translationNote: '',
@@ -50,7 +50,7 @@ const UI = {
     support: 'Support', terms: 'Nutzungsbedingungen', soon: 'Bald im', title: 'Die besten Reisefotos',
     privacyTitle: 'Datenschutzerklärung', effective: 'Gültig ab {date}', supportTitle: 'Support',
     supportMeta: 'Wir helfen gern.', readPolicy: 'Zur Datenschutzerklärung →',
-    privacyHeading: 'Privat von Grund auf', whatTitle: 'Hunderte Fotos. Ein Album.', best: 'die besten', helpTitle: 'Eine Frage oder ein Problem?',
+    privacyHeading: 'Privat von Grund auf', best: 'Ein Album', helpTitle: 'Eine Frage oder ein Problem?',
     helpText: 'Die Support-Seite beantwortet die häufigsten Fragen und zeigt, wie du uns erreichst.',
     helpButton: 'Zur Support-Seite', notFound: 'Seite nicht gefunden', notFoundText: 'Diese Seite gibt es nicht.',
     toHome: 'Zur Startseite von WePickThePic →',
@@ -70,7 +70,7 @@ const UI = {
     support: 'Asistență', terms: 'Termeni', soon: 'În curând în', title: 'Cele mai bune poze din călătorii',
     privacyTitle: 'Politica de confidențialitate', effective: 'În vigoare din {date}', supportTitle: 'Asistență',
     supportMeta: 'Te ajutăm cu drag.', readPolicy: 'Citește politica de confidențialitate →',
-    privacyHeading: 'Privat din start', whatTitle: 'Sute de poze. Un singur album.', best: 'cele mai bune', helpTitle: 'Ai o întrebare sau o problemă?',
+    privacyHeading: 'Privat din start', best: 'Un singur album', helpTitle: 'Ai o întrebare sau o problemă?',
     helpText: 'Pagina de asistență răspunde la cele mai frecvente întrebări și arată cum ne poți contacta.',
     helpButton: 'Mergi la pagina de asistență', notFound: 'Pagina nu a fost găsită', notFoundText: 'Această pagină nu există.',
     toHome: 'Mergi la pagina principală WePickThePic →',
@@ -90,7 +90,7 @@ const UI = {
     support: 'Soporte', terms: 'Términos', soon: 'Muy pronto en la', title: 'Las mejores fotos de viaje',
     privacyTitle: 'Política de privacidad', effective: 'Vigente desde el {date}', supportTitle: 'Soporte',
     supportMeta: 'Estamos encantados de ayudarte.', readPolicy: 'Leer la política de privacidad →',
-    privacyHeading: 'Privado desde el diseño', whatTitle: 'Cientos de fotos. Un solo álbum.', best: 'las mejores', helpTitle: '¿Tienes una pregunta o un problema?',
+    privacyHeading: 'Privado desde el diseño', best: 'Un álbum', helpTitle: '¿Tienes una pregunta o un problema?',
     helpText: 'La página de soporte responde a las preguntas más frecuentes y explica cómo contactarnos.',
     helpButton: 'Ir a la página de soporte', notFound: 'Página no encontrada', notFoundText: 'Esta página no existe.',
     toHome: 'Ir a la página de inicio de WePickThePic →',
@@ -119,15 +119,15 @@ function listing(lang) {
   let proof;
   if (lang === 'en') {
     tagline = text.match(/\*\*Tagline\*\*[^\n]*\n\n([^\n]+)/)[1];
-    proof = text.match(/\*\*Proof line\*\*[^:]*:[^:]*\): ([^\n]+)/)?.[1] ?? 'No cloud. No sign-up. Originals untouched.';
+    proof = text.match(/\*\*Proof line\*\*[^:]*: ([^\n]+)/)[1];
   } else {
     tagline = text.match(/\*\*Tagline\*\*[^:]*: ([^\n]+)/)[1];
     proof = text.match(/\*\*Proof line\*\*[^:]*: ([^\n]+)/)[1];
   }
   const blocks = description.split(/\n\n+/);
-  const paragraphs = blocks.filter((b) => !/^[A-ZÄÖÜĂÂÎȘȚÁÉÍÓÚÑ ]{4,}\n/.test(b));
+  const paragraphs = blocks.filter((b) => !/^[A-ZÄÖÜĂÂÎȘȚÁÉÍÓÚÑ ,’']{4,}\n/.test(b));
   const sections = blocks
-    .filter((b) => /^[A-ZÄÖÜĂÂÎȘȚÁÉÍÓÚÑ ]{4,}\n/.test(b))
+    .filter((b) => /^[A-ZÄÖÜĂÂÎȘȚÁÉÍÓÚÑ ,’']{4,}\n/.test(b))
     .map((b) => {
       const [title, ...items] = b.split('\n');
       return { title, items: items.map((i) => i.replace(/^• /, '')) };
@@ -315,7 +315,7 @@ function write(path, html) {
 
 // ---------- Pages ----------
 
-/** "Everyone takes pictures.<br>We pick <span>the best</span>.": the second sentence on its own line, the best in coral. */
+/** "Everyone’s trip photos.<br><span>One album</span>.": the second sentence on its own line, `best` in coral. */
 function headline(tagline, best) {
   const cut = tagline.indexOf('. ') + 1;
   const second = esc(tagline.slice(cut).trim());
@@ -326,22 +326,16 @@ function headline(tagline, best) {
 function home(lang, shots) {
   const ui = UI[lang];
   const l = listing(lang);
-  // The description (restructured like OurCents, 2026-11-25): a lead line, then one paragraph whose last sentence
-  // is the together question ("Travelled with friends or family? Make the album together, …"), then the sections
-  // in order: picks the best, together, private, nothing deleted, finds your trips, free and Pro.
-  const [lead, whatAll] = l.paragraphs;
-  const asks = whatAll.lastIndexOf('?');
-  const split = whatAll.lastIndexOf('. ', asks) + 2;
-  const what = whatAll.slice(0, split).trim();
-  const together = whatAll.slice(split);
-  const [picks, togetherSection, privacySection, kept, trips] = l.sections;
+  // The description (sharing first, 2026-12-18): a lead line, one paragraph (sharing, then picking), then the
+  // sections in order: everyone's photos, picks the best, private, nothing deleted, finds your trips, free and Pro.
+  // Headings come from the app's welcome texts (sentence case in every language).
+  const [lead, what] = l.paragraphs;
+  const [togetherSection, picks, privacySection, kept, trips] = l.sections;
   const cards = [
     ['✨', picks],
     ['🗺️', trips],
     ['🛡️', kept],
   ];
-  // "Travelled with friends? Make the album together: …": the question is the heading.
-  const question = together.indexOf('?') + 1;
   const ticks = (items, indent) => items.map((i) => `${indent}<li>${esc(i)}</li>`).join('\n');
   const p = prefix(lang);
   const body = `  <main>
@@ -360,11 +354,23 @@ ${l.proof.map((x) => `          <span class="pill">${esc(x)}</span>`).join('\n')
       </div>
     </section>
 
+    <section id="together">
+      <div class="wrap">
+        <div class="together-block">
+          <h2>${esc(appText(lang, 'app.welcome.title'))}</h2>
+          <p class="sub">${esc(what)}</p>
+          <ul class="ticks">
+${ticks(togetherSection.items, '            ')}
+          </ul>
+        </div>
+      </div>
+    </section>
+
     <section id="features">
       <div class="wrap">
         <div class="center">
-          <h2>${ui.whatTitle}</h2>
-          <p class="sub">${esc(what)}</p>
+          <h2>${esc(appText(lang, 'app.welcome.bestTitle'))}</h2>
+          <p class="sub">${esc(appText(lang, 'app.welcome.bestText'))}</p>
         </div>
         <div class="grid three">
 ${cards
@@ -405,19 +411,7 @@ ${shots
       </div>
     </section>
 
-` : ''}    <section id="together">
-      <div class="wrap">
-        <div class="together-block">
-          <h2>${esc(together.slice(0, question))}</h2>
-          <p class="sub">${esc(together.slice(question).trim())}</p>
-          <ul class="ticks">
-${ticks(togetherSection.items, '            ')}
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <section id="privacy">
+` : ''}    <section id="privacy">
       <div class="wrap">
         <div class="privacy-block">
           <h2>${ui.privacyHeading}</h2>
@@ -474,8 +468,8 @@ ${privacySection.items.map((i) => `            <li>${esc(i)}</li>`).join('\n')}
   write(`${p}/index.html`.replace(/^\//, ''), page({
     lang, path: '/', title: `WePickThePic – ${ui.title}`, description: `${l.tagline} ${l.proof.join('. ')}.`,
     body,
-    nav: `        <a href="#features">${ui.features}</a>
-        <a href="#together">${ui.together}</a>
+    nav: `        <a href="#together">${ui.together}</a>
+        <a href="#features">${ui.features}</a>
         <a href="#privacy">${ui.privacy}</a>
         <a href="#pro">Pro</a>
         <a href="${p}/support/">${ui.support}</a>`,
